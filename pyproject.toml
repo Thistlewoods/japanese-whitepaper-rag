@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jprag"
+version = "0.1.0"
+description = "Production-style RAG over Japanese government white papers (情報通信白書) with hybrid Japanese search and evaluation."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "pymupdf>=1.24",
+  "sudachipy>=0.6.8",
+  "sudachidict-core>=20240409",
+  "rank-bm25>=0.2.2",
+  "qdrant-client>=1.10",
+  "sentence-transformers>=3.0",
+  "numpy>=1.26",
+  "httpx>=0.27",
+  "pydantic>=2.6",
+  "pydantic-settings>=2.2",
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "typer>=0.12",
+  "anthropic>=0.40",
+  "openai>=1.40",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.5"]
+
+[project.scripts]
+jprag = "jprag.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jprag"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]  # B008: typer.Option defaults are idiomatic
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

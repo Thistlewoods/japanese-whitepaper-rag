@@ -1,0 +1,24 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+.DS_Store
+
+# data: commit the eval set, not the PDFs or built indexes
+data/raw/*
+!data/raw/.gitkeep
+data/index/
+data/logs/
+data/eval/results.json
+data/eval/qa_drafts.jsonl
+data/raw_full/
+data/index_full/
+data/index_docker*/
+
+# local working notes, not part of the repo
+CLAUDE.md
+CLAUDE.local.md

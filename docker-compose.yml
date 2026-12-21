@@ -1,0 +1,53 @@
+# Qdrant + API. Build the index first: `make docker-ingest`. Full white paper: set
+# JPRAG_RAW_DIR=data/raw_full JPRAG_INDEX_DIR=data/index_docker_full JPRAG_COLLECTION=whitepapers_full
+
+x-jprag: &jprag
+  build: .
+  image: jprag:latest
+  env_file:
+    - path: .env
+      required: false
+  environment: &jprag-env
+    JPRAG_QDRANT_URL: http://qdrant:6333
+    # Separate from the host's data/index
+    JPRAG_INDEX_DIR: ${JPRAG_INDEX_DIR:-data/index_docker}
+    JPRAG_RAW_DIR: ${JPRAG_RAW_DIR:-data/raw}
+    JPRAG_COLLECTION: ${JPRAG_COLLECTION:-whitepapers}
+    # Ollama runs on the host (no Metal GPU inside Docker)
+    JPRAG_OLLAMA_URL: http://host.docker.internal:11434
+    # Host's `ant` login, read-write for token refresh (or ANTHROPIC_API_KEY in .env)
+    ANTHROPIC_CONFIG_DIR: /anthropic
+  volumes:
+    - ./data:/app/data
+    - hf_models:/models
+    - ${ANTHROPIC_CONFIG_HOST_DIR:-~/.config/anthropic}:/anthropic
+  depends_on:
+    qdrant:
+      condition: service_healthy
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.0
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *jprag
+    ports:
+      - "8000:8000"
+
+  ingest:
+    <<: *jprag
+    command: ["jprag", "ingest"]
+    profiles: ["tools"]
+
+volumes:
+  qdrant_data:
+  hf_models:
